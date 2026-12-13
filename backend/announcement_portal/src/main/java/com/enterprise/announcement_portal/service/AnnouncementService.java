@@ -24,14 +24,17 @@ public class AnnouncementService {
         this.mapper = mapper;
     }
 
-    // EMPLOYEE & ADMIN: Automatically filters out expired and hidden announcements
+        // EMPLOYEE & ADMIN: Automatically filters out expired and hidden announcements
     public List<AnnouncementResponse> getActiveAnnouncements() {
-        return announcements
-                .findByActiveTrueAndExpiryDateGreaterThanEqualOrderByCreatedAtDesc(LocalDate.now())
+        LocalDate today = LocalDate.now();
+        return announcements.findAllByOrderByCreatedAtDesc()
                 .stream()
+                .filter(Announcement::isActive)
+                .filter(a -> a.getExpiryDate() != null && !a.getExpiryDate().isBefore(today))
                 .map(mapper::toResponse)
                 .toList();
     }
+
 
     // ADMIN ONLY: Returns all announcements (including expired & hidden)
     public List<AnnouncementResponse> getAllAnnouncements() {

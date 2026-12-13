@@ -69,9 +69,12 @@ public class UserService {
         long adminCount = users.countByRolesContaining(Role.ADMIN);
         long employeeCount = users.countByRolesContaining(Role.EMPLOYEE);
         long totalAnnouncements = announcements.count();
-        long activeAnnouncements = announcements
-                .findByActiveTrueAndExpiryDateGreaterThanEqualOrderByCreatedAtDesc(LocalDate.now())
-                .size();
+        LocalDate today = LocalDate.now();
+        long activeAnnouncements = announcements.findAll()
+                .stream()
+                .filter(a -> a.isActive() && a.getExpiryDate() != null && !a.getExpiryDate().isBefore(today))
+                .count();
+
 
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("totalUsers", totalUsers);
